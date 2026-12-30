@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#152b3b">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'self';img-src data:;media-src blob:;script-src 'unsafe-inline';style-src 'unsafe-inline';object-src 'none';base-uri 'none';form-action 'none'">
+<title>口袋放映室</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--cream:#fffaec;--ink:#392721;--red:#a43723;--line:#e5d5ba}
+body{margin:0;background:#152b3b;color:var(--ink);font:16px/1.62 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation;cursor:pointer}button{border:0;background:none}button:disabled{cursor:progress;opacity:.7}
+:focus-visible{outline:3px solid #2c96ad;outline-offset:3px}
+[hidden]{display:none!important}h1,h2,p{margin:0}h1,h2{font-family:'STXingkai',KaiTi,'STKaiti','Songti SC',serif;font-weight:600;line-height:1.3}
+#night{background:radial-gradient(ellipse at 56% 40%,#2d5462,transparent 62%),linear-gradient(160deg,#0c1d30,#1d4051 75%,#0b2231);display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:26px 18px}
+.ticket{width:min(100%,400px);border-radius:22px;overflow:hidden;background:#fff7e8;box-shadow:0 24px 90px #07142080,0 1px 0 #ffebc0 inset;border:1px solid #fff1d36b}
+.art{display:block;width:100%;background:#152f43}
+#ask{padding:23px 31px 9px}#ask h1{font-size:33px;letter-spacing:.04em}
+#ask p{margin:8px 0 20px;color:#756354;font-size:14px}
+.field{display:flex;align-items:center;border:1px solid #c7b699;border-radius:10px;background:#fffdf5}
+.field:focus-within{outline:2px solid #2f6d73;outline-offset:1px}
+#code{background:transparent;border:none;outline:none;min-width:0;width:100%;padding:13px 10px 13px 14px;font-size:16px}
+#reveal{font-size:14px;flex-shrink:0;padding:12px;color:#704a36}
+#open{margin-top:14px;width:100%;background:#a6412c;color:white;border-radius:10px;padding:12px;letter-spacing:.13em;font-weight:600;box-shadow:0 3px #732814}
+#warn{display:block;text-align:center;min-height:34px;padding-top:10px;font-size:13px;color:#9d3525}
+.stub{border-top:2px dashed #e6d6b9;position:relative;font-size:13px;color:#736254;text-align:center;padding:16px 4px 18px;letter-spacing:.05em}
+.stub:before,.stub:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#193747;top:-13px;left:-12px}.stub:after{left:auto;right:-12px}
+body.lit{background:#f4edde}
+#room{width:min(94%,1440px);margin:0 auto;padding:32px 0 40px}
+header,nav,.line,footer,.tools,.chaphead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:0 0 22px}header small{color:#765b4b;letter-spacing:.11em}#room h1{font-size:clamp(38px,5vw,66px);color:var(--red);letter-spacing:.02em}
+h2{font-size:clamp(25px,2.4vw,38px)}
+nav{gap:8px}nav button,.tools button,#retry{font-size:14px;background:#fffbf1;border:1px solid #d6c3a5;border-radius:40px;color:#65483b;padding:10px 15px;min-height:44px}
+button.on,nav button:hover,.tools button:hover,#retry{background:var(--red);color:white;border-color:var(--red)}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:24px;align-items:start}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 15px #7442170b}
+.screen{position:relative;background:#221e1c}
+video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain}
+#launch,#loading{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#22180e30;color:white;text-shadow:0 2px 8px #231913;font-weight:600;width:100%}
+#launch span{width:64px;height:64px;border-radius:50%;background:#fff7e8e8;display:grid;place-items:center;box-shadow:0 3px 13px #341f1260}
+#launch span:before{content:"";margin-left:6px;border:12px solid transparent;border-left:18px solid #953525;border-right:none}
+#loading{background:#201713b0}progress{width:55%;height:8px;accent-color:#ffa278}
+.info{padding:20px 24px}.info p{font-size:15px;color:#755a4e;margin:9px 0 17px}
+.line small{color:var(--red);font-variant-numeric:tabular-nums}
+.tools{justify-content:flex-start;gap:8px}
+aside{display:flex;flex-direction:column;max-height:calc(min(94vw - 346px,1094px) * .5625 + 168px)}
+.chaphead{padding:13px 16px 10px;border-bottom:1px dashed var(--line)}.chaphead span{font-size:13px;color:#765b4b}
+#chapters{overflow:auto;scrollbar-width:thin;scrollbar-color:#ceba9c transparent;padding:6px}
+#chapters button{display:flex;align-items:center;text-align:left;gap:13px;line-height:1.4;border-radius:9px;padding:10px;background:transparent;width:100%;font-size:15px}
+#chapters button:hover{background:#f5e9d5}#chapters button.on{background:#f9dfc5;color:#892d22}
+#chapters img{width:104px;display:block;border-radius:7px;aspect-ratio:16/9}#chapters small{display:block;color:#785949;font-size:13px;margin-bottom:4px}
+footer{font-size:13px;margin-top:23px;padding:14px 1px;border-top:1px solid #d4c3ad;color:#75584d}
+footer a,footer button{text-underline-offset:4px;text-decoration:underline;color:var(--red);padding:5px 8px}footer a{display:inline-block}
+@media(max-width:940px){#room{max-width:720px;padding-top:20px}.columns{display:block}aside{max-height:none;margin-top:18px}#chapters{display:grid;grid-template-columns:1fr 1fr}nav{justify-content:flex-start}#chapters img{width:92px}}
+@media(max-width:610px){header{padding:0 4px;margin-bottom:14px;gap:14px}#room h1{font-size:40px}nav{width:100%;gap:6px}nav button{padding:8px 10px;font-size:14px;flex:1;white-space:nowrap}#chapters{grid-template-columns:1fr}#chapters img{width:106px}.line{gap:4px}.info{padding:16px}.tools{gap:6px}.tools button{padding:8px 11px}.info p{font-size:14px}#launch span{width:50px;height:50px}#ask{padding:21px 21px 6px}#chapters button{padding:9px}.card{border-radius:12px}}
+</style>
+<section id="night">
+<div class="ticket">
+<svg class="art" role="img" aria-label="月光下的河畔小城" viewBox="0 0 400 199" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10283e"/><stop offset=".7" stop-color="#456779"/><stop offset="1" stop-color="#e59163"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#4e737d"/><stop offset="1" stop-color="#153746"/></linearGradient>
+<pattern width="11" height="10" patternUnits="userSpaceOnUse" id="lit"><rect width="4" height="5" rx="1" fill="#fed790"/></pattern>
+<g id="star" fill="#ffe3a2"><path d="M0 -6Q0 0 5 0Q0 0 0 6Q0 0 -5 0Q0 0 0 -6"/></g></defs>
+<rect width="400" height="154" fill="url(#sky)"/>
+<g fill="#ffedb3"><circle cx="291" cy="66" r="34" opacity=".09"/><circle cx="291" cy="66" r="26" opacity=".15"/><circle cx="291" cy="66" r="21"/>
+<use href="#star" x="102" y="34"/><use href="#star" x="213" y="75"/><use href="#star" x="338" y="27"/><use href="#star" x="59" y="71"/>
+<circle cx="142" cy="66" r="1.5"/><circle cx="228" cy="26" r="1.3"/><circle cx="375" cy="52" r="1.7"/><circle cx="33" cy="22" r="1.4"/><circle cx="189" cy="48" r="1.3"/><circle cx="263" cy="91" r="1.5"/><circle cx="84" cy="53" r="1.3"/></g>
+<g fill="#ffc598" opacity=".45"><path d="M164 89h65q-8-5-20-4-26-11-45 4M256 84h65q-10-6-21-4-22-6-44 4M75 79h59q-13-5-22-3-13-6-37 3"/></g>
+<path d="M0 107h28V86h17v37h14V99h22v12h20V92h18v35h12v-18h10v15h29v-9h14v18h65v-10h38v-18h22v14h33V89h9V78h17v42h32v39H0Z" fill="#325264"/>
+<path d="M0 154V98l23-14 24 14v25h10v-11l16-12 19 12v16h14v-12l24-14 24 14v33h124v-14h21v-10l19-13 23 13v-15h20V94l19-12 20 12v60Z" fill="#152e40"/>
+<path d="M11 102h28v29H11zM64 114h21v10H64zM114 118h31v20h-31zM307 128h21v11h-21zM370 100h21v23h-21z" fill="url(#lit)"/>
+<path d="M132 146h183M160 146q40-58 80 0M240 146q23-35 46 0M200 119v25M179 126v17M221 126v17" fill="none" stroke="#112737" stroke-width="4"/>
+<rect y="151" width="400" height="48" fill="url(#water)"/>
+<path d="M0 148h400" stroke="#ffc888" stroke-width="2" stroke-dasharray="2 10"/>
+<path d="M266 155h37m-23 5h35m-51 6h34m-3 6h16m-37 4h17m9 7h19m-33 3h10M30 157h45m-36 6h18m58-7h18m-9 7h26m201-4h37m-8 6h15" fill="none" stroke="#ffda8e" stroke-width="2.2" stroke-linecap="round" opacity=".79"/>
+<path d="M-4 181q33-22 70-4 45 23 99 10t100 1q70 13 140-18v43H-4" fill="#fff7e8"/>
+</svg>
+<form id="ask" autocomplete="off">
+<h1>口袋放映室</h1><p>输入观看密码，打开私人影集。</p>
+<div class="field"><input id="code" aria-label="观看密码" placeholder="观看密码" type="password" required autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button id="reveal" type="button">显示</button></div>
+<button id="open" type="submit">打开影集</button>
+<output id="warn" role="status"></output>
+</form>
+<div class="stub">影片在本机解密，密码不会上传</div>
+</div>
+</section>
+<main id="room" hidden>
+<header><div><small id="people"></small><h1 id="name"></h1></div>
+<nav><button id="all">从头连播</button><button id="clip">看选段</button><button id="voice">听对白</button></nav></header>
+<div class="columns"><section id="stage" class="card">
+<div class="screen">
+<video id="player" controls playsinline preload="metadata" aria-label="放映窗口"></video>
+<button id="launch"><span></span><b id="go">开始播放</b></button>
+<div id="loading" hidden><b id="progress" role="status"></b><progress id="meter" max="1" value="0"></progress><button id="retry" hidden>重试</button></div>
+</div>
+<div class="info"><div class="line"><h2 id="title"></h2><small id="counter"></small></div><p id="note"></p>
+<div class="tools"><button id="prev">上一集</button><button id="next">下一集</button><button id="auto" aria-pressed="true" class="on">自动连播已开</button></div></div>
+</section>
+<aside class="card"><div class="chaphead"><b>十二个月</b><span>每集 3 分 06 秒</span></div><div id="chapters"></div></aside></div>
+<footer><div><a id="srt" download="全年对白.srt">下载字幕</a><a id="book" download="十二个月的对白.md">对白本</a><button id="lock">重新上锁</button></div>
+<p>根据照片与回忆改编。对白和部分场景为艺术创作，男女声由 ChatTTS 合成。</p></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ui=$('player'), enc=new TextEncoder();
+let library,secret,chosen=0,active=-1,seq=0,autoplay=true,saved=0,pending=new Map(),links=[],movieURL=null,locked=true;
+const point='pocket-cinema-progress-v1', time=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+function text(id,str){$(id).textContent=str}
+function busy(t){$('loading').hidden=false;$('launch').hidden=true;text('progress',t)}
+function pauseForTap(message){$('loading').hidden=true;$('launch').hidden=false;text('go',message)}
+function trouble(reason){busy(reason);$('meter').hidden=true;$('retry').hidden=false}
+async function unseal(k,name,bytes) {
+ const iv=bytes.subarray(0,12);
+ return crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode('pocket/v1/'+name)},k,bytes.subarray(12));
+}
+async function loadKey(code,raw){
+ const normalized=code.normalize('NFKC').replace(/[\s\-—–]+/g,'').toUpperCase();
+ const seed=await crypto.subtle.importKey('raw',enc.encode(normalized),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:raw.subarray(0,16),iterations:600000},seed,{name:'AES-GCM',length:256},false,['decrypt']);
+ const plain=await unseal(k,'vault.bin',raw.subarray(16));
+ return [k,JSON.parse(new TextDecoder().decode(plain))];
+}
+async function readPart(name,size,signal,progress) {
+ if(!/^(?:vault|p[01]\d[abc])\.bin$/.test(name))throw Error('Part');
+ const f=await fetch(name,{credentials:'omit',signal,referrerPolicy:'no-referrer'});
+ if(!f.ok)throw Error('Network');
+ if(!size||!f.body||!f.body.getReader){
+   const b=new Uint8Array(await f.arrayBuffer());
+   if(size&&b.length!==size)throw Error('Incomplete');
+   if(progress)progress(b.length);
+   return b;
+ }
+ const reader=f.body.getReader(),part=new Uint8Array(size);
+ let pos=0;
+ while(true){let {done,value}=await reader.read();if(done)break;part.set(value,pos);pos+=value.length;progress(pos)}
+ if(pos!==size)throw Error('Incomplete');
+ return part;
+}
+function keep(n){
+ for(const [id,x] of pending){if(id!==n){x.ctrl.abort();pending.delete(id)}}
+}
+function prepare(n){
+ if(pending.has(n))return pending.get(n);
+ const pieces=library.files[n],total=pieces.reduce((s,p)=>s+p[1],0);
+ const entry={ctrl:new AbortController(),counts:pieces.map(()=>0),p:0};
+ const k=secret;
+ pending.set(n,entry);
+ entry.ready=Promise.all(pieces.map(async ([path,size],idx)=>{
+   const b=await readPart(path,size,entry.ctrl.signal,v=>{
+     entry.counts[idx]=v;entry.p=entry.counts.reduce((a,b)=>a+b,0)/total;
+     if(n===chosen&&pending.get(n)===entry&&active!==chosen){
+        $('meter').value=entry.p;text('progress',entry.p<1?'正在加载影片　'+Math.floor(entry.p*100)+'%':'正在本机解密…')
+     }
+   });
+   return unseal(k,path,b);
+ })).then(parts=>new Blob(parts,{type:n===13?'audio/mp4':'video/mp4'}));
+ entry.ready.catch(()=>{if(pending.get(n)===entry)pending.delete(n);entry.ctrl.abort()});
+ return entry;
+}
+function storeProgress(){
+ if(locked||active<0||active>11||ui.error||ui.readyState<1)return;
+ let t=ui.currentTime;if(!isFinite(t))return;
+ let pair=(ui.ended||t>=185.9)?[(active+1)%12,0]:[active,Math.floor(t)];
+ try{localStorage.setItem(point,JSON.stringify(pair))}catch{}
+}
+function selectInfo(n,init=false){
+ const item=library.chapters[n];
+ $('clip').classList.toggle('on',n===12);
+ $('voice').classList.toggle('on',n===13);
+ $('all').classList.toggle('on',n<12&&autoplay);
+ if(item){
+   text('title',item.title);
+   text('counter',String(n+1).padStart(2,'0')+' / 12');
+   text('note',init&&n===0&&!saved?library.intro:item.note);
+ }else{
+   text('title',n===12?'一年的小事':'双人对白');
+   text('counter',n===12?'02:04':'24:28');
+   text('note',n===12?'两双袜子、一箱书，还有江边的一张合照。':'戴上耳机，听两个人从一月聊到十二月。')
+ }
+ ui.poster=library.cover;
+ $('prev').disabled=!item||n===0;$('next').disabled=!item||n===11;
+ $('auto').hidden=!item;$('prev').hidden=!item;$('next').hidden=!item;
+ $('auto').classList.toggle('on',autoplay);
+ $('auto').setAttribute('aria-pressed',String(autoplay));text('auto',autoplay?'自动连播已开':'自动连播已关');
+ const box=$('chapters');
+ Array.from(box.children).forEach((b,i)=>{
+  b.classList.toggle('on',i===n);b.setAttribute('aria-current',i===n?'true':'false');
+  if(i===n&&box.scrollHeight>box.clientHeight+5){let a=b.getBoundingClientRect(),d=box.getBoundingClientRect();if(a.bottom>d.bottom||a.top<d.top)box.scrollTop+=a.top-d.top-9}
+ })
+}
+function release(){
+ ui.pause();ui.removeAttribute('src');ui.load();
+ if(movieURL){URL.revokeObjectURL(movieURL);movieURL=null}
+}
+async function playCurrent(id){
+ if(id!==seq||locked)return;
+ $('launch').hidden=true;$('loading').hidden=true;
+ try{await ui.play()}catch(e){
+   if(id!==seq||locked)return;
+   if(e.name==='NotAllowedError'||e.name==='AbortError')pauseForTap('轻触继续播放');
+   else trouble('无法播放，请在手机浏览器中重试')
+ }
+}
+async function play(n,seek=0,move=false){
+ if(!library||n<0||n>13)return;
+ if(move&&innerWidth<=940)$('stage').scrollIntoView({block:'start'});
+ if(active===n&&movieURL&&!ui.error){
+   ui.currentTime=seek;return playCurrent(seq)
+ }
+ storeProgress();
+ const id=++seq;active=-1;chosen=n;saved=seek;
+ release();keep(n);selectInfo(n);
+ $('retry').hidden=true;$('meter').hidden=false;$('meter').value=0;busy('正在加载…');
+ const job=prepare(n);$('meter').value=job.p;
+ try{
+  const content=await job.ready;
+  if(id!==seq||locked)return;
+  pending.delete(n);movieURL=URL.createObjectURL(content);active=n;
+  ui.src=movieURL;
+  if(seek>0)ui.currentTime=seek;
+  await playCurrent(id)
+ }catch(e){
+   if(id===seq&&!locked)trouble('这段影片加载失败，请检查网络后重试')
+ }
+}
+function setup(){
+ document.title=library.name;text('name',library.name);text('people',library.people);
+ const box=$('chapters');box.replaceChildren();
+ library.chapters.forEach((c,i)=>{
+   const b=document.createElement('button'),img=document.createElement('img'),label=document.createElement('div'),num=document.createElement('small'),name=document.createElement('strong');
+   img.alt='';img.src=c.photo;
+   const pair=c.title.split(/\s*·\s*|\s{2,}/);
+   num.textContent=pair[0]+'　03:06';name.textContent=pair.slice(1).join(' · ');
+   label.append(num,name);b.append(img,label);b.onclick=()=>play(i,0,true);box.append(b);
+ });
+ for(const [id,data] of [['srt',library.captions],['book',library.book]]){
+   const url=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/plain;charset=utf-8'}));
+   links.push(url);$(id).href=url
+ }
+ chosen=0;saved=0;
+ try{const [n,t]=JSON.parse(localStorage.getItem(point));if(Number.isInteger(n)&&n>=0&&n<12&&Number.isFinite(t)&&t>=0&&t<186){chosen=n;saved=t}}catch{}
+ $('night').hidden=true;$('room').hidden=false;document.body.classList.add('lit');
+ document.querySelector('meta[name="theme-color"]').content='#f4edde';
+ locked=false;selectInfo(chosen,true);
+ pauseForTap(chosen||saved?'继续第 '+(chosen+1)+' 集　'+time(saved):'开始播放');
+ window.scrollTo(0,0)
+}
+function lock(){
+ ++seq;storeProgress();locked=true;active=-1;keep(-1);release();
+ library=null;secret=null;for(const u of links)URL.revokeObjectURL(u);links=[];
+ ui.removeAttribute('poster');$('chapters').replaceChildren();for(const x of ['srt','book'])$(x).removeAttribute('href');
+ for(const id of ['name','people','title','note','counter','go'])text(id,'');
+ document.title='口袋放映室';$('room').hidden=true;$('night').hidden=false;
+ document.body.classList.remove('lit');document.querySelector('meta[name="theme-color"]').content='#152b3b';
+ $('code').value='';$('code').type='password';text('reveal','显示');text('warn','');window.scrollTo(0,0)
+}
+$('reveal').onclick=()=>{const el=$('code');el.type=el.type==='password'?'text':'password';text('reveal',el.type==='password'?'显示':'隐藏')};
+$('ask').onsubmit=async ev=>{
+ ev.preventDefault();if($('open').disabled)return;
+ if(!window.crypto?.subtle||!window.isSecureContext){text('warn','请用手机浏览器打开 HTTPS 链接');return}
+ const pw=$('code').value;
+ $('open').disabled=true;text('warn','正在本机解锁…');
+ try{
+   const bytes=await readPart('vault.bin');
+   const pair=await loadKey(pw,bytes);secret=pair[0];library=pair[1];$('code').value='';text('warn','');setup();
+ }catch(e){text('warn',e.name==='OperationError'?'密码不匹配，请重新输入':'影集加载失败，请检查网络后重试')}
+ finally{$('open').disabled=false}
+};
+$('launch').onclick=()=>active===chosen?playCurrent(seq):play(chosen,saved);
+$('retry').onclick=()=>play(chosen,saved);
+$('all').onclick=()=>{autoplay=true;selectInfo(0);play(0,0,true)};
+$('clip').onclick=()=>play(12,0,true);$('voice').onclick=()=>play(13,0,true);
+$('prev').onclick=()=>play(chosen-1);$('next').onclick=()=>play(chosen+1);
+$('auto').onclick=()=>{autoplay=!autoplay;if(!autoplay)keep(chosen);selectInfo(chosen)};
+$('lock').onclick=lock;
+let lastWrite=0;
+ui.addEventListener('timeupdate',()=>{
+ if(locked||active<0||ui.paused||active>11)return;
+ if(Date.now()-lastWrite>=4000){lastWrite=Date.now();storeProgress()}
+ if(autoplay&&active<11&&ui.currentTime>126&&!pending.has(active+1)&&Date.now()>(ui.warmAfter||0)){
+   ui.warmAfter=Date.now()+18000;prepare(active+1)
+ }
+});
+ui.addEventListener('pause',storeProgress);
+ui.addEventListener('playing',()=>{$('launch').hidden=true;$('loading').hidden=true});
+ui.addEventListener('error',()=>{if(!locked&&active!==-1&&ui.error)trouble('播放中断，可以重试')});
+ui.addEventListener('ended',()=>{if(locked||active<0)return;storeProgress();if(active<11&&autoplay)play(active+1);else pauseForTap('再看一遍')});
+window.addEventListener('pagehide',()=>{if(!locked)lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)storeProgress()});
+</script></html>
